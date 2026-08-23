@@ -1,13 +1,13 @@
 /* =====================================================================
-   ABadUSBCore - Logica de construccion y validacion del USB
-   ABadAvatar + payload + Aurora (opcional), listo para copiar a un
-   pendrive FAT32 para Xbox 360 retail con dashboard 17559.
+   ABadUSBCore - USB build & validation logic
+   ABadAvatar + payload + Aurora (optional), ready to copy to a FAT32
+   USB stick for a retail Xbox 360 with dashboard 17559.
 
-   Funciona en navegador (global ABadUSBCore) y en Node (module.exports).
-   Los tamanos/hashes corresponden a los paquetes oficiales verificados:
+   Works in the browser (global ABadUSBCore) and in Node (module.exports).
+   Sizes/hashes correspond to the verified official packages:
      - ABadAvatar-publicbeta1.0.zip (release vPB1.0)
-     - XeUnshackle-BETA-v1_03.zip   (payload default.xex)
-     - Aurora_0.7b.2_-_Release_Package.rar (dashboard, empaquetado como ZIP)
+     - XeUnshackle-BETA-v1_03.zip   (default.xex payload)
+     - Aurora_0.7b.2_-_Release_Package.rar (dashboard, packaged as ZIP)
    ===================================================================== */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -74,7 +74,7 @@
     });
   }
 
-  // Busca default.xex dentro de un ZIP de payload.
+  // Finds default.xex inside a payload ZIP.
   function findDefaultXex(map) {
     var best = null;
     map.forEach(function (data, p) {
@@ -89,17 +89,17 @@
 
   function makeLaunchIni(withAurora) {
     var lines = [];
-    lines.push('; launch.xex V3.0 config file (formato oficial Dashlaunch / plantilla XeUnshackle v1.03)');
+    lines.push('; launch.xex V3.0 config file (official Dashlaunch format / XeUnshackle v1.03 template)');
     lines.push(withAurora
-      ? '; Al salir de XeUnshackle, Dashlaunch lanza el Default: Aurora'
-      : '; Sin Aurora: Default vacio -> se vuelve al dashboard oficial (NXE)');
+      ? '; When XeUnshackle exits, Dashlaunch launches the Default: Aurora'
+      : '; No Aurora: empty Default -> returns to the official dashboard (NXE)');
     lines.push('[Paths]');
     lines.push(withAurora ? 'Default = Usb:\\Apps\\Aurora\\Aurora.xex' : 'Default = ');
     return lines.join('\r\n') + '\r\n';
   }
 
-  // Construye la estructura completa del USB en memoria.
-  // Entradas: Uint8Array de los ZIP. Devuelve Promise<{ files: Map, ok, report }>.
+  // Builds the full USB structure in memory.
+  // Inputs: Uint8Array of the ZIPs. Returns Promise<{ files: Map, ok, report }>.
   function buildUsb(opts) {
     var includeAurora = opts.includeAurora !== false;
     var report = [];
@@ -115,8 +115,8 @@
         Object.keys(EXPECTED.abad).forEach(function (rel) {
           var meta = EXPECTED.abad[rel];
           var f = abad.get(rel);
-          if (!f) { fail(rel, 'No encontrado en el ZIP de ABadAvatar'); return; }
-          if (f.length !== meta.size) { fail(rel, 'Tamano incorrecto: ' + f.length + ' B (esperado ' + meta.size + ' B)'); return; }
+          if (!f) { fail(rel, 'Not found in the ABadAvatar ZIP'); return; }
+          if (f.length !== meta.size) { fail(rel, 'Wrong size: ' + f.length + ' B (expected ' + meta.size + ' B)'); return; }
           files.set(rel, f);
           pass(rel, f.length);
         });
@@ -125,11 +125,11 @@
       .then(function (pz) {
         var def = findDefaultXex(pz);
         if (!def) {
-          fail('BadUpdatePayload/default.xex', 'No se encontro default.xex en el ZIP del payload');
+          fail('BadUpdatePayload/default.xex', 'default.xex not found in the payload ZIP');
         } else {
           files.set('BadUpdatePayload/default.xex', def.data);
           if (def.data.length !== EXPECTED.payloadXeUnshackle['BadUpdatePayload/default.xex'].size) {
-            fail('BadUpdatePayload/default.xex', 'Tamano inesperado: ' + def.data.length + ' B (XeUnshackle v1.03 = ' + EXPECTED.payloadXeUnshackle['BadUpdatePayload/default.xex'].size + ' B). Puede ser otra version o FreeMyXe; se usa igualmente.');
+            fail('BadUpdatePayload/default.xex', 'Unexpected size: ' + def.data.length + ' B (XeUnshackle v1.03 = ' + EXPECTED.payloadXeUnshackle['BadUpdatePayload/default.xex'].size + ' B). Could be another version or FreeMyXe; it is used anyway.');
           } else {
             pass('BadUpdatePayload/default.xex', def.data.length);
           }
@@ -141,13 +141,13 @@
           var count = 0;
           az.forEach(function (data, p) { files.set('Apps/Aurora/' + p, data); count++; });
           var xex = az.get('Aurora.xex');
-          if (!xex) { fail('Apps/Aurora/Aurora.xex', 'No se encontro Aurora.xex en el ZIP de Aurora'); }
+          if (!xex) { fail('Apps/Aurora/Aurora.xex', 'Aurora.xex not found in the Aurora ZIP'); }
           else if (xex.length !== EXPECTED.aurora['Aurora.xex'].size) {
-            fail('Apps/Aurora/Aurora.xex', 'Tamano inesperado: ' + xex.length + ' B (esperado ' + EXPECTED.aurora['Aurora.xex'].size + ' B)');
+            fail('Apps/Aurora/Aurora.xex', 'Unexpected size: ' + xex.length + ' B (expected ' + EXPECTED.aurora['Aurora.xex'].size + ' B)');
           } else {
             pass('Apps/Aurora/Aurora.xex', xex.length);
           }
-          report.push({ path: 'Apps/Aurora/ (n archivos)', status: 'ok', size: count });
+          report.push({ path: 'Apps/Aurora/ (n files)', status: 'ok', size: count });
         });
       })
       .then(function () {
@@ -160,9 +160,9 @@
       });
   }
 
-  // Construye la estructura usando archivos directos (sin parsear ZIP de
-  // ABadAvatar/payload). coreFiles: Map con las rutas finales de la parte
-  // "core" (BadUpdatePayload/* + Content/...). auroraZip: ZIP de Aurora.
+  // Builds the structure from direct files (without parsing ABadAvatar/payload
+  // ZIPs). coreFiles: Map with the final paths of the "core" part
+  // (BadUpdatePayload/* + Content/...). auroraZip: Aurora ZIP.
   function buildUsbFromFiles(opts) {
     var includeAurora = opts.includeAurora !== false;
     var report = [];
@@ -179,8 +179,8 @@
     coreEntries.forEach(function (entry) {
       var rel = entry[0], meta = entry[1];
       var f = opts.coreFiles.get(rel);
-      if (!f) { fail(rel, 'No encontrado en los archivos del sitio'); return; }
-      if (f.length !== meta.size) { fail(rel, 'Tamano incorrecto: ' + f.length + ' B (esperado ' + meta.size + ' B)'); return; }
+      if (!f) { fail(rel, 'Not found in the site files'); return; }
+      if (f.length !== meta.size) { fail(rel, 'Wrong size: ' + f.length + ' B (expected ' + meta.size + ' B)'); return; }
       files.set(rel, f);
       pass(rel, f.length);
     });
@@ -194,7 +194,7 @@
 
     if (!includeAurora) return Promise.resolve(finish());
     if (!opts.auroraZip) {
-      fail('Apps/Aurora/Aurora.xex', 'No se cargo el ZIP de Aurora (desmarca la opcion o cargalo).');
+      fail('Apps/Aurora/Aurora.xex', 'Aurora ZIP not loaded (uncheck the option or load it).');
       return Promise.resolve(finish());
     }
     return unzipAll(opts.auroraZip).then(function (az) {
@@ -202,18 +202,18 @@
       az.forEach(function (data, p) { files.set('Apps/Aurora/' + p, data); count++; });
       var xex = az.get('Aurora.xex');
       if (!xex) {
-        fail('Apps/Aurora/Aurora.xex', 'No se encontro Aurora.xex en el ZIP de Aurora');
+        fail('Apps/Aurora/Aurora.xex', 'Aurora.xex not found in the Aurora ZIP');
       } else if (xex.length !== EXPECTED.aurora['Aurora.xex'].size) {
-        fail('Apps/Aurora/Aurora.xex', 'Tamano inesperado: ' + xex.length + ' B (esperado ' + EXPECTED.aurora['Aurora.xex'].size + ' B)');
+        fail('Apps/Aurora/Aurora.xex', 'Unexpected size: ' + xex.length + ' B (expected ' + EXPECTED.aurora['Aurora.xex'].size + ' B)');
       } else {
         pass('Apps/Aurora/Aurora.xex', xex.length);
       }
-      report.push({ path: 'Apps/Aurora/ (n archivos)', status: 'ok', size: count });
+      report.push({ path: 'Apps/Aurora/ (n files)', status: 'ok', size: count });
       return finish();
     });
   }
 
-  // Valida la estructura final: tamano + SHA-256 de los archivos conocidos.
+  // Validates the final structure: size + SHA-256 of the known files.
   function validateFiles(files) {
     var checks = [];
     var ok = true;
@@ -226,14 +226,14 @@
     var jobs = all.map(function (item) {
       return Promise.resolve().then(function () {
         var f = files.get(item.path);
-        if (!f) { ok = false; checks.push({ path: item.path, status: 'error', msg: 'Archivo ausente' }); return; }
+        if (!f) { ok = false; checks.push({ path: item.path, status: 'error', msg: 'File missing' }); return; }
         if (f.length !== item.meta.size) {
-          ok = false; checks.push({ path: item.path, status: 'error', msg: 'Tamano ' + f.length + ' B (esperado ' + item.meta.size + ' B)' });
+          ok = false; checks.push({ path: item.path, status: 'error', msg: 'Size ' + f.length + ' B (expected ' + item.meta.size + ' B)' });
           return;
         }
         return sha256(f).then(function (h) {
           if (h !== item.meta.sha256) {
-            ok = false; checks.push({ path: item.path, status: 'error', msg: 'SHA-256 no coincide' });
+            ok = false; checks.push({ path: item.path, status: 'error', msg: 'SHA-256 does not match' });
           } else {
             checks.push({ path: item.path, status: 'ok', size: f.length, sha256: h });
           }
@@ -248,12 +248,12 @@
         if (txt.indexOf('Default = Usb:\\Apps\\Aurora\\Aurora.xex') !== -1) {
           checks.push({ path: 'launch.ini', status: 'ok', msg: 'Default -> Aurora' });
         } else if (txt.indexOf('[Paths]') !== -1) {
-          checks.push({ path: 'launch.ini', status: 'ok', msg: 'Default vacio (sin Aurora)' });
+          checks.push({ path: 'launch.ini', status: 'ok', msg: 'Empty Default (no Aurora)' });
         } else {
-          ok = false; checks.push({ path: 'launch.ini', status: 'error', msg: 'Formato no reconocido' });
+          ok = false; checks.push({ path: 'launch.ini', status: 'error', msg: 'Unrecognized format' });
         }
       } else {
-        ok = false; checks.push({ path: 'launch.ini', status: 'error', msg: 'Archivo ausente' });
+        ok = false; checks.push({ path: 'launch.ini', status: 'error', msg: 'File missing' });
       }
       return { ok: ok, checks: checks };
     });

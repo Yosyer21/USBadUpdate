@@ -1,9 +1,9 @@
-# Manifiesto de referencia (informativo) - contenido de la carpeta USB\
-# ABadAvatar: asset oficial ABadAvatar-publicbeta1.0.zip (vPB1.0), ZIP SHA-256 036718c53e76c8845e9459fc414b5e74b9a6f45a31e7ecf7de561d84bab51d66
+# Reference manifest (informational) - contents of the USB folder
+# ABadAvatar: official asset ABadAvatar-publicbeta1.0.zip (vPB1.0), ZIP SHA-256 036718c53e76c8845e9459fc414b5e74b9a6f45a31e7ecf7de561d84bab51d66
 # Payload default.xex: XeUnshackle v1.03 (XeUnshackle-BETA-v1_03.zip, SHA-256 dfc8cbc8ed2ddb6d2f453a52ade2079d5f0d804bbd9a4635de00bcbd236f792c)
-# Aurora: paquete oficial Aurora_0.7b.2_-_Release_Package.rar (mirror consolemods.org)
+# Aurora: official package Aurora_0.7b.2_-_Release_Package.rar (consolemods.org mirror)
 
-EBBCAF0F0C4EDBB93D6B24C8D7CCE9AFC448275B23157A1175252C34FF72667E  USB\launch.ini
+AF46018DDB5438672E3D85E69FFDC8F24DC5911D23A576D1F71660AD658B9890  USB\launch.ini
 583BCD442D8017D6FCB2645B93CDA987F4C0A43A688B652D7364CCAEDAEEFA9F  USB\Apps\Aurora\Aurora.xex
 2AEB4BF9EE2C29237FF8BDC684CB5C41142058ECD7B0BA39445780FBE92A7995  USB\Apps\Aurora\live.json
 16776CC1E0093309054C98545D801EF0F5B943DF4336128744E58A72F7DDE115  USB\Apps\Aurora\nxeart

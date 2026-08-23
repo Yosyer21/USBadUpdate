@@ -1,12 +1,12 @@
 /* =====================================================================
-   app.js - Interfaz del configurador USB (ABadAvatar + payload + Aurora)
-   Dependencias: jszip.min.js, core.js (global ABadUSBCore)
+   app.js - UI for the USB configurator (ABadAvatar + payload + Aurora)
+   Dependencies: jszip.min.js, core.js (global ABadUSBCore)
    ===================================================================== */
 (function () {
   'use strict';
 
   var C = window.ABadUSBCore;
-  if (!C) { alert('Error: core.js no cargó.'); return; }
+  if (!C) { alert('Error: core.js did not load.'); return; }
 
   var state = {
     abad: null,
@@ -53,19 +53,19 @@
         filesLoaded[key] = true;
         $('btnBuild').disabled = !(filesLoaded.abad && filesLoaded.payload);
       }).catch(function (e) {
-        setDropState(key, 'error de lectura', 'err');
+        setDropState(key, 'read error', 'err');
         console.error(e);
       });
     });
     $(dropId).addEventListener('click', function () { $(inputId).click(); });
   }
 
-  // ---- Modo automatico (archivos exactos incluidos en assets/) ----
+  // ---- Automatic mode (exact files bundled in assets/) ----
   function loadAssets() {
     var btn = $('btnAuto');
     var hint = $('autoHint');
     btn.disabled = true;
-    hint.textContent = 'Cargando los archivos del USB (ABadAvatar + payload + Aurora)…';
+    hint.textContent = 'Loading USB files (ABadAvatar + payload + Aurora)…';
     var coreFiles = new Map();
     var urls = [
       { path: 'BadUpdatePayload/BadUpdateExploit-2ndStage.bin', url: 'assets/badupdatepayload/BadUpdateExploit-2ndStage.bin' },
@@ -81,7 +81,7 @@
         if (!r.ok) throw new Error(u.path + ': HTTP ' + r.status);
         return r.arrayBuffer().then(function (buf) {
           coreFiles.set(u.path, new Uint8Array(buf));
-          hint.textContent = 'Cargado ' + u.path + ' (' + fmt(buf.byteLength) + ')';
+          hint.textContent = 'Loaded ' + u.path + ' (' + fmt(buf.byteLength) + ')';
         });
       });
     });
@@ -95,18 +95,18 @@
     }));
     return Promise.all(jobs).then(function () {
       state.coreFiles = coreFiles;
-      setDropState('abad', 'ABadAvatar (' + coreFiles.size + ' archivos exactos)', 'ok');
-      setDropState('payload', 'Payload (default.xex incluido)', 'ok');
+      setDropState('abad', 'ABadAvatar (' + coreFiles.size + ' exact files)', 'ok');
+      setDropState('payload', 'Payload (default.xex included)', 'ok');
       filesLoaded.abad = true;
       filesLoaded.payload = true;
-      hint.textContent = 'Archivos del USB listos. Pulsa "Construir y validar".';
+      hint.textContent = 'USB files ready. Press "Build and validate structure".';
       $('btnBuild').disabled = false;
     }).catch(function (e) {
-      hint.textContent = 'Error cargando assets: ' + e.message + '. ¿Estás sirviendo el sitio con un servidor HTTP (no file://)? Usa el modo manual o `node server.js`.';
+      hint.textContent = 'Error loading assets: ' + e.message + '. Are you serving the site over HTTP (not file://)? Use the manual mode or `node server.js`.';
     }).finally(function () { btn.disabled = false; });
   }
 
-  // ---- Construccion y validacion ----
+  // ---- Build and validation ----
   function doBuild() {
     var out = $('report');
     clear(out);
@@ -115,22 +115,22 @@
     clear($('usbResult'));
 
     if (!state.coreFiles && (!state.abad || !state.payload)) {
-      log(out, 'Faltan ABadAvatar o el payload. Carga los archivos del sitio o los ZIP manualmente.', 'err');
+      log(out, 'ABadAvatar or the payload is missing. Load the site files or the ZIPs manually.', 'err');
       return;
     }
     var includeAurora = $('inclAurora').checked;
     if (includeAurora && !state.aurora) {
-      log(out, 'Aurora está marcado pero no se cargó su ZIP. Cárgalo o desmarca la opción.', 'warn');
+      log(out, 'Aurora is checked but its ZIP is not loaded. Load it or uncheck the option.', 'warn');
       return;
     }
 
-    log(out, 'Construyendo estructura…');
+    log(out, 'Building the structure…');
     var prom;
     if (state.coreFiles) {
-      // Modo automatico: archivos exactos incluidos en el sitio.
+      // Automatic mode: exact files bundled in the site.
       prom = C.buildUsbFromFiles({ coreFiles: state.coreFiles, auroraZip: state.aurora, includeAurora: includeAurora });
     } else {
-      // Modo manual: ZIP oficiales cargados por el usuario.
+      // Manual mode: official ZIPs loaded by the user.
       prom = C.buildUsb({
         abadZip: state.abad,
         payloadZip: state.payload,
@@ -155,7 +155,7 @@
         line.appendChild(st); line.appendChild(p); line.appendChild(d);
         out.appendChild(line);
       });
-      if (res.ok) log(out, 'Validando tamaños y SHA-256 de los archivos clave…');
+      if (res.ok) log(out, 'Validating sizes and SHA-256 of the key files…');
       return C.validateFiles(res.files).then(function (val) {
         val.checks.forEach(function (c) {
           var line = document.createElement('div');
@@ -174,8 +174,8 @@
         });
         var final = val.ok && res.ok;
         log(out, final
-          ? 'RESULTADO: ESTRUCTURA VÁLIDA (' + res.files.size + ' archivos).'
-          : 'RESULTADO: HAY ERRORES. Revisa los archivos cargados.', final ? 'ok' : 'err');
+          ? 'RESULT: VALID STRUCTURE (' + res.files.size + ' files).'
+          : 'RESULT: ERRORS FOUND. Check the loaded files.', final ? 'ok' : 'err');
         if (final) {
           $('btnZip').disabled = false;
           updateWriteButtons();
@@ -187,7 +187,7 @@
     });
   }
 
-  // ---- Descargar ZIP del USB ----
+  // ---- Download USB ZIP ----
   function downloadZip() {
     if (!state.build) return;
     C.toZipBuffer(state.build.files).then(function (u8) {
@@ -201,7 +201,7 @@
     });
   }
 
-  // ---- Selector de pendrive (API del servidor local) ----
+  // ---- Drive selector (local server API) ----
   var serverMode = false;
   var drives = [];
 
@@ -222,35 +222,35 @@
       var sel = $('driveSelect');
       sel.innerHTML = '';
       if (!drives.length) {
-        sel.innerHTML = '<option value="">— no se detectó ningún pendrive —</option>';
+        sel.innerHTML = '<option value="">— no USB drive detected —</option>';
         sel.disabled = true;
         $('driveFs').style.display = 'none';
-        $('driveName').textContent = 'Sin pendrives';
-        $('driveInfo').textContent = 'Conecta el pendrive y pulsa Actualizar.';
+        $('driveName').textContent = 'No USB drives';
+        $('driveInfo').textContent = 'Plug in the USB stick and press Refresh.';
       } else {
         drives.forEach(function (d) {
           var o = document.createElement('option');
           o.value = d.letter.replace(':', '');
-          o.textContent = d.letter + '  ·  ' + (d.label || '(sin etiqueta)') + '  ·  ' + d.fs + '  ·  ' + fmt(d.sizeBytes) + '  ·  libre ' + fmt(d.freeBytes);
+          o.textContent = d.letter + '  ·  ' + (d.label || '(no label)') + '  ·  ' + d.fs + '  ·  ' + fmt(d.sizeBytes) + '  ·  free ' + fmt(d.freeBytes);
           sel.appendChild(o);
         });
         sel.disabled = false;
         sel.selectedIndex = 0;
         var first = drives[0];
-        $('driveName').textContent = 'Pendrive detectado: ' + first.letter;
-        $('driveInfo').textContent = first.fs + ' · ' + fmt(first.sizeBytes) + ' · libre ' + fmt(first.freeBytes);
+        $('driveName').textContent = 'USB drive detected: ' + first.letter;
+        $('driveInfo').textContent = first.fs + ' · ' + fmt(first.sizeBytes) + ' · free ' + fmt(first.freeBytes);
         $('driveFs').style.display = '';
         $('driveFs').textContent = first.fs === 'FAT32'
-          ? 'Listo para escribir (FAT32)'
-          : 'El pendrive NO está en FAT32 — formátalo en Windows antes de escribir.';
+          ? 'Ready to write (FAT32)'
+          : 'The USB is NOT FAT32 — format it in Windows before writing.';
         $('driveFs').style.color = first.fs === 'FAT32' ? 'var(--ok)' : 'var(--warn)';
       }
       updateWriteButtons();
       return true;
     }).catch(function () {
       serverMode = false;
-      $('driveName').textContent = 'Modo navegador (sin API local)';
-      $('driveInfo').textContent = 'Para escribir usa "Elegir carpeta del pendrive" (sin permisos).';
+      $('driveName').textContent = 'Browser mode (no local API)';
+      $('driveInfo').textContent = 'To write, use "Choose USB folder" (no permissions needed).';
       $('driveFs').style.display = 'none';
       $('driveSelect').disabled = true;
       updateWriteButtons();
@@ -262,29 +262,29 @@
     var result = $('usbResult');
     clear(result);
     if (!state.build) return;
-    if (!$('chkFat32').checked) { log(result, 'Marca la confirmación de que el pendrive está en FAT32.', 'warn'); return; }
+    if (!$('chkFat32').checked) { log(result, 'Check the FAT32 confirmation box first.', 'warn'); return; }
     var sel = $('driveSelect');
-    if (!sel.value) { log(result, 'Selecciona un pendrive primero.', 'warn'); return; }
+    if (!sel.value) { log(result, 'Select a USB drive first.', 'warn'); return; }
     var drive = sel.value;
     var total = 0;
     state.build.files.forEach(function (d) { total += d.length; });
-    if (!confirm('Se escribirán ' + state.build.files.size + ' archivos (' + fmt(total) + ') en ' + drive + ':.\\n\\nSe sobrescribirán BadUpdatePayload, Content, Apps y launch.ini.\\n\\n¿Continuar?')) return;
+    if (!confirm('Will write ' + state.build.files.size + ' files (' + fmt(total) + ') to ' + drive + ':.\n\nBadUpdatePayload, Content, Apps and launch.ini will be overwritten.\n\nContinue?')) return;
 
-    log(result, 'Generando ZIP del USB…');
+    log(result, 'Generating the USB ZIP…');
     C.toZipBuffer(state.build.files).then(function (u8) {
-      log(result, 'Enviando a ' + drive + ': (' + fmt(u8.length) + ')…');
+      log(result, 'Sending to ' + drive + ': (' + fmt(u8.length) + ')…');
       return fetch('/api/write?drive=' + encodeURIComponent(drive), {
         method: 'POST',
         headers: { 'Content-Type': 'application/zip' },
         body: u8
       }).then(function (r) { return r.json(); }).then(function (data) {
-        if (!data.ok) throw new Error(data.error || 'Error en la escritura');
-        log(result, 'Escritura completada en ' + data.drive + ' (' + data.files + ' archivos).', 'ok');
+        if (!data.ok) throw new Error(data.error || 'Write error');
+        log(result, 'Write completed on ' + data.drive + ' (' + data.files + ' files).', 'ok');
         (data.checks || []).forEach(function (c) {
           log(result, (c.ok ? 'OK ' : 'ERROR ') + c.path + '  (' + fmt(c.onDisk) + ')', c.ok ? 'ok' : 'err');
         });
-        if (data.ok) log(result, 'VERIFICACIÓN: USB completo y correcto. Ya puedes extraerlo con seguridad.', 'ok');
-        else log(result, 'Verificación con errores. Revisa el pendrive.', 'err');
+        if (data.ok) log(result, 'VERIFICATION: USB complete and correct. You can safely remove it.', 'ok');
+        else log(result, 'Verification found errors. Check the USB.', 'err');
       });
     }).catch(function (e) {
       log(result, 'Error: ' + e.message, 'err');
@@ -292,23 +292,23 @@
     });
   }
 
-  // ---- Escritura directa (File System Access API, respaldo) ----
+  // ---- Direct write (File System Access API, fallback) ----
   function writeToUsbFsAccess() {
     var result = $('usbResult');
     clear(result);
     if (!state.build) return;
-    if (!$('chkFat32').checked) { log(result, 'Marca la confirmación de que el pendrive está en FAT32.', 'warn'); return; }
+    if (!$('chkFat32').checked) { log(result, 'Check the FAT32 confirmation box first.', 'warn'); return; }
     if (!window.showDirectoryPicker) {
-      log(result, 'Este navegador no soporta la API File System Access. Usa Chrome/Edge y sirve el sitio en localhost o HTTPS.', 'err');
+      log(result, 'This browser does not support the File System Access API. Use Chrome/Edge and serve the site on localhost or HTTPS.', 'err');
       return;
     }
     var files = state.build.files;
     var total = 0;
     files.forEach(function (d) { total += d.length; });
-    if (!confirm('Se escribirán ' + files.size + ' archivos (' + fmt(total) + ') en la carpeta que elijas.\n\nSelecciona la RAÍZ del pendrive (ej: E:).\n\n¿Continuar?')) return;
+    if (!confirm('Will write ' + files.size + ' files (' + fmt(total) + ') to the folder you choose.\n\nSelect the ROOT of your USB stick (e.g. E:).\n\nContinue?')) return;
 
     window.showDirectoryPicker({ mode: 'readwrite' }).then(function (root) {
-      log(result, 'Carpeta elegida: ' + root.name, '');
+      log(result, 'Folder chosen: ' + root.name, '');
       var writeOne = function (p, data) {
         var parts = p.split('/');
         var dir = root;
@@ -329,7 +329,7 @@
       var jobs = [];
       files.forEach(function (data, p) { jobs.push(writeOne(p, data)); });
       return Promise.all(jobs).then(function () {
-        log(result, 'Escritura completada (' + files.size + ' archivos).', 'ok');
+        log(result, 'Write completed (' + files.size + ' files).', 'ok');
         var verify = function (p) {
           var parts = p.split('/');
           var dir = root;
@@ -358,12 +358,12 @@
           });
         });
         return Promise.all(vj).then(function (oks) {
-          if (oks.every(Boolean)) log(result, 'VERIFICACIÓN: USB completo y correcto. Ya puedes extraerlo con seguridad.', 'ok');
-          else log(result, 'Verificación con errores. Revisa el pendrive.', 'err');
+          if (oks.every(Boolean)) log(result, 'VERIFICATION: USB complete and correct. You can safely remove it.', 'ok');
+          else log(result, 'Verification found errors. Check the USB.', 'err');
         });
       });
     }).catch(function (e) {
-      if (e && e.name === 'AbortError') { log(result, 'Se canceló la selección de carpeta.', 'warn'); }
+      if (e && e.name === 'AbortError') { log(result, 'Folder selection cancelled.', 'warn'); }
       else { log(result, 'Error: ' + e.message, 'err'); console.error(e); }
     });
   }
@@ -382,25 +382,26 @@
   $('driveSelect').addEventListener('change', function () {
     var d = drives[$('driveSelect').selectedIndex];
     if (d) {
-      $('driveName').textContent = 'Pendrive detectado: ' + d.letter;
-      $('driveInfo').textContent = d.fs + ' · ' + fmt(d.sizeBytes) + ' · libre ' + fmt(d.freeBytes);
+      $('driveName').textContent = 'USB drive detected: ' + d.letter;
+      $('driveInfo').textContent = d.fs + ' · ' + fmt(d.sizeBytes) + ' · free ' + fmt(d.freeBytes);
       $('driveFs').style.display = '';
       $('driveFs').textContent = d.fs === 'FAT32'
-        ? 'Listo para escribir (FAT32)'
-        : 'El pendrive NO está en FAT32 — formátalo en Windows antes de escribir.';
+        ? 'Ready to write (FAT32)'
+        : 'The USB is NOT FAT32 — format it in Windows before writing.';
       $('driveFs').style.color = d.fs === 'FAT32' ? 'var(--ok)' : 'var(--warn)';
       updateWriteButtons();
     }
   });
   $('btnBuild').disabled = true;
 
-  // Cargar assets automáticamente al abrir (si se sirve por HTTP).
+  // Load assets automatically on open (when served over HTTP).
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
     loadAssets();
     refreshDrives();
   } else {
-    $('autoHint').textContent = 'Abierto desde file://: el modo automático necesita un servidor HTTP. Usa el manual o `node server.js`.';
+    $('autoHint').textContent = 'Opened from file://: automatic mode needs an HTTP server. Use the manual mode or `node server.js`.';
   }
 })();
+
 
 

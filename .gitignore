@@ -1,10 +1,10 @@
-# Material de referencia descargado (no se sube al repositorio)
+﻿# Downloaded reference material (not uploaded to the repo)
 _research/
 
-# Dependencias
+# Dependencies
 node_modules/
 
-# Sistema / temporales
+# OS / temp
 Thumbs.db
 Desktop.ini
 .DS_Store

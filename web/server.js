@@ -1,11 +1,11 @@
 /* =====================================================================
-   server.js - Servidor HTTP para el configurador USB.
-   Sirve el sitio + API local para detectar pendrives y escribir en ellos.
+   server.js - HTTP server for the USB configurator.
+   Serves the site + local API to detect USB drives and write to them.
 
-   Uso:  node server.js [puerto]   (por defecto 8080)
-   Abre: http://localhost:8080
-   Requiere Node.js (probado en v24). Windows: usa PowerShell para listar
-   unidades; en otros SO la API de unidades puede no estar disponible.
+   Usage:  node server.js [port]   (default 8080)
+   Open: http://localhost:8080
+   Requires Node.js (tested on v24). On Windows it uses PowerShell to list
+   drives; on other OSes the drive API may not be available.
    ===================================================================== */
 'use strict';
 
@@ -44,7 +44,7 @@ function sendJson(res, code, obj) {
   res.end(body);
 }
 
-// ---- API: listar unidades removibles (Windows) ----
+// ---- API: list removable drives (Windows) ----
 function listDrives(cb) {
   const ps = "Get-CimInstance Win32_LogicalDisk | Where-Object { $_.DriveType -eq 2 } | " +
     "ForEach-Object { [PSCustomObject]@{ DeviceID=$_.DeviceID; VolumeName=$_.VolumeName; " +
@@ -72,11 +72,11 @@ function listDrives(cb) {
   });
 }
 
-// ---- API: escribir ZIP del USB en una unidad ----
+// ---- API: write the USB ZIP to a drive ----
 function writeZipToDrive(res, driveLetter, bodyBuf) {
   let JSZip;
   try { JSZip = require('./js/jszip.min.js'); } catch (e) {
-    sendJson(res, 500, { ok: false, error: 'No se pudo cargar JSZip en el servidor: ' + e.message });
+    sendJson(res, 500, { ok: false, error: 'Could not load JSZip on the server: ' + e.message });
     return;
   }
   const root = driveLetter + ':\\';
@@ -87,9 +87,9 @@ function writeZipToDrive(res, driveLetter, bodyBuf) {
       return zip.file(relPath).async('nodebuffer').then(function (buf) {
         const target = path.resolve(root, relPath);
         if (target !== root && !target.startsWith(root)) {
-          throw new Error('Ruta no permitida: ' + relPath);
+          throw new Error('Path not allowed: ' + relPath);
         }
-        // Solo crear directorio si no es la propia raiz (evita EPERM: mkdir 'D:\')
+        // Only create a directory if it is not the root itself (avoids EPERM: mkdir 'D:\')
         const dir = path.dirname(target);
         if (dir !== root) fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(target, buf);
@@ -111,14 +111,14 @@ function writeZipToDrive(res, driveLetter, bodyBuf) {
   });
 }
 
-// ---- Servidor ----
+// ---- Server ----
 const server = http.createServer(function (req, res) {
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const pathname = decodeURIComponent(url.pathname);
 
-  // API (solo localhost)
+  // API (localhost only)
   if (pathname === '/api/drives' && req.method === 'GET') {
-    if (!isLocalhost(req)) { sendJson(res, 403, { ok: false, error: 'API solo disponible en localhost' }); return; }
+    if (!isLocalhost(req)) { sendJson(res, 403, { ok: false, error: 'API only available on localhost' }); return; }
     listDrives(function (err, drives) {
       if (err) { sendJson(res, 500, { ok: false, error: err.message }); return; }
       sendJson(res, 200, { ok: true, drives: drives });
@@ -127,14 +127,14 @@ const server = http.createServer(function (req, res) {
   }
 
   if (pathname === '/api/write' && req.method === 'POST') {
-    if (!isLocalhost(req)) { sendJson(res, 403, { ok: false, error: 'API solo disponible en localhost' }); return; }
+    if (!isLocalhost(req)) { sendJson(res, 403, { ok: false, error: 'API only available on localhost' }); return; }
     const drive = String(url.searchParams.get('drive') || '').toUpperCase().replace(':', '');
-    if (!/^[A-Z]$/.test(drive)) { sendJson(res, 400, { ok: false, error: 'Parametro drive invalido (ej: ?drive=E)' }); return; }
+    if (!/^[A-Z]$/.test(drive)) { sendJson(res, 400, { ok: false, error: 'Invalid drive parameter (e.g. ?drive=E)' }); return; }
     const chunks = [];
     let size = 0;
     req.on('data', function (chunk) {
       size += chunk.length;
-      if (size > MAX_UPLOAD) { sendJson(res, 413, { ok: false, error: 'Archivo demasiado grande' }); req.destroy(); return; }
+      if (size > MAX_UPLOAD) { sendJson(res, 413, { ok: false, error: 'File too large' }); req.destroy(); return; }
       chunks.push(chunk);
     });
     req.on('end', function () { writeZipToDrive(res, drive, Buffer.concat(chunks)); });
@@ -142,7 +142,7 @@ const server = http.createServer(function (req, res) {
     return;
   }
 
-  // Archivos estaticos
+  // Static files
   let filePath = pathname === '/' ? '/index.html' : pathname;
   filePath = path.normalize(path.join(ROOT, filePath));
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); res.end('403'); return; }
@@ -150,7 +150,7 @@ const server = http.createServer(function (req, res) {
   fs.stat(filePath, function (err, st) {
     if (err || !st.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('404 - No encontrado: ' + pathname);
+      res.end('404 - Not found: ' + pathname);
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
@@ -164,6 +164,6 @@ const server = http.createServer(function (req, res) {
 });
 
 server.listen(PORT, function () {
-  console.log('Configurador USB servido en:  http://localhost:' + PORT);
-  console.log('Cierra con Ctrl+C. Recomendado: Chrome o Edge.');
+  console.log('USB configurator served at:  http://localhost:' + PORT);
+  console.log('Press Ctrl+C to stop. Recommended: Chrome or Edge.');
 });

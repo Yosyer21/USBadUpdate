@@ -1,31 +1,31 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>USB BadUpdate · ABadAvatar + Aurora — Configurador</title>
+<title>USB BadUpdate · ABadAvatar + Aurora — Configurator</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="bg-orb"></div>
 
 <header class="hero wrap">
-  <h1>Configurador de USB · ABadAvatar</h1>
-  <p class="sub">Genera el pendrive listo para tu Xbox 360 retail con dashboard
-    <strong>2.0.17559.0</strong>, con payload y Aurora — todo desde el navegador.</p>
+  <h1>USB Configurator · ABadAvatar</h1>
+  <p class="sub">Builds the USB stick for your retail Xbox 360 with dashboard
+    <strong>2.0.17559.0</strong>, with payload and Aurora — all from the browser.</p>
   <div class="pills">
-    <span class="pill">Exploit <b>no persistente</b></span>
-    <span class="pill">Solo software</span>
-    <span class="pill">Sin tocar NAND/firmware</span>
-    <span class="pill">Archivos oficiales verificados</span>
+    <span class="pill">Exploit <b>non-persistent</b></span>
+    <span class="pill">Software only</span>
+    <span class="pill">No NAND/firmware changes</span>
+    <span class="pill">Verified official files</span>
   </div>
 </header>
 
 <nav class="steps">
-  <a class="step" href="#paso1"><span class="num">1</span> Cargar</a>
-  <a class="step" href="#paso2"><span class="num">2</span> Opciones</a>
-  <a class="step" href="#paso3"><span class="num">3</span> Construir</a>
-  <a class="step" href="#paso4"><span class="num">4</span> Escribir USB</a>
+  <a class="step" href="#paso1"><span class="num">1</span> Load</a>
+  <a class="step" href="#paso2"><span class="num">2</span> Options</a>
+  <a class="step" href="#paso3"><span class="num">3</span> Build</a>
+  <a class="step" href="#paso4"><span class="num">4</span> Write USB</a>
 </nav>
 
 <main class="wrap">
@@ -33,30 +33,30 @@
   <section class="section" id="paso1">
     <div class="section-head">
       <span class="badge">1</span>
-      <h2>Cargar los componentes</h2>
+      <h2>Load the components</h2>
     </div>
-    <p class="desc">El sitio incluye <strong>los archivos exactos de ABadAvatar y del payload
-      (XeUnshackle)</strong> que ya usamos, además de Aurora. Pulsa el botón para cargarlos
-      automáticamente, o usa tus propios ZIP para versiones personalizadas.</p>
+    <p class="desc">The site includes <strong>the exact ABadAvatar and payload
+      (XeUnshackle) files</strong> we already use, plus Aurora. Press the button to load
+      them automatically, or use your own ZIPs for custom builds.</p>
     <div class="row">
-      <button id="btnAuto" class="btn primary">Cargar archivos del USB</button>
+      <button id="btnAuto" class="btn primary">Load USB files</button>
       <span id="autoHint" class="hint"></span>
     </div>
     <div class="cols3">
       <label class="drop" id="dropAbad">
         <span class="drop-title">ABadAvatar ZIP <small>(manual)</small></span>
         <input type="file" id="fileAbad" accept=".zip,application/zip">
-        <span class="drop-state" id="stateAbad">sin cargar</span>
+        <span class="drop-state" id="stateAbad">not loaded</span>
       </label>
       <label class="drop" id="dropPayload">
         <span class="drop-title">Payload ZIP <small>(manual)</small></span>
         <input type="file" id="filePayload" accept=".zip,application/zip">
-        <span class="drop-state" id="statePayload">sin cargar</span>
+        <span class="drop-state" id="statePayload">not loaded</span>
       </label>
       <label class="drop" id="dropAurora">
         <span class="drop-title">Aurora ZIP <small>(manual)</small></span>
         <input type="file" id="fileAurora" accept=".zip,application/zip">
-        <span class="drop-state" id="stateAurora">sin cargar</span>
+        <span class="drop-state" id="stateAurora">not loaded</span>
       </label>
     </div>
   </section>
@@ -64,26 +64,26 @@
   <section class="section" id="paso2">
     <div class="section-head">
       <span class="badge">2</span>
-      <h2>Opciones</h2>
+      <h2>Options</h2>
     </div>
     <label class="check">
       <input type="checkbox" id="inclAurora" checked>
-      <span><strong>Incluir Aurora</strong> — dashboard de juegos; se lanza automáticamente al
-      salir de XeUnshackle (vía <code>launch.ini</code>).</span>
+      <span><strong>Include Aurora</strong> — game dashboard; it launches automatically when
+      exiting XeUnshackle (via <code>launch.ini</code>).</span>
     </label>
-    <p class="hint">Sin Aurora, el USB queda solo con ABadAvatar + payload y vuelve al dashboard
-      oficial (NXE) al salir de XeUnshackle.</p>
+    <p class="hint">Without Aurora, the USB only has ABadAvatar + payload and returns to the
+      official dashboard (NXE) when XeUnshackle exits.</p>
   </section>
 
   <section class="section" id="paso3">
     <div class="section-head">
       <span class="badge">3</span>
-      <h2>Construir y validar</h2>
+      <h2>Build &amp; validate</h2>
     </div>
-    <p class="desc">Se ensambla la estructura completa y se comprueban tamaño + SHA-256 de los
-      archivos clave (bins, perfil/avatar, default.xex, Aurora.xex, launch.ini).</p>
+    <p class="desc">The full structure is assembled and size + SHA-256 are checked for the key
+      files (bins, profile/avatar, default.xex, Aurora.xex, launch.ini).</p>
     <div class="row">
-      <button id="btnBuild" class="btn primary" disabled>Construir y validar estructura</button>
+      <button id="btnBuild" class="btn primary" disabled>Build and validate structure</button>
     </div>
     <div id="report"></div>
   </section>
@@ -91,51 +91,51 @@
   <section class="section" id="paso4">
     <div class="section-head">
       <span class="badge">4</span>
-      <h2>Salida</h2>
+      <h2>Output</h2>
     </div>
 
     <div class="section-head" style="margin-top:6px">
       <span class="badge" style="background:linear-gradient(120deg,#38bdf8,#818cf8)">W</span>
-      <h2>Escribir en el pendrive</h2>
+      <h2>Write to the USB stick</h2>
     </div>
-    <p class="desc">El navegador te pide permiso y escribe directamente en el pendrive que elijas
-      (File System Access API, Chrome/Edge + HTTPS). No requiere administrador ni servidor local.</p>
+    <p class="desc">The browser asks your permission and writes directly to the USB you choose
+      (File System Access API, Chrome/Edge + HTTPS). No administrator or local server needed.</p>
 
     <div class="warn-box">
-      <span>El pendrive debe estar formateado en <strong>FAT32</strong> ANTES de escribir.
-      Hazlo en Windows (clic derecho sobre la unidad → Formatear → FAT32). Para pendrives de
-      más de 32&nbsp;GB usa una herramienta como Rufus o guiformat, porque esta herramienta
-      <strong>no formatea</strong>.</span>
+      <span>The USB must be formatted as <strong>FAT32</strong> BEFORE writing.
+      Do it in Windows (right-click the drive → Format → FAT32). For drives larger than
+      32&nbsp;GB use a tool like Rufus or guiformat, because this tool
+      <strong>does not format</strong>.</span>
     </div>
 
     <label class="check">
       <input type="checkbox" id="chkFat32">
-      <span>Confirmo que mi pendrive ya está formateado en <strong>FAT32</strong>.</span>
+      <span>I confirm that my USB stick is already formatted as <strong>FAT32</strong>.</span>
     </label>
 
     <div class="row">
-      <button class="btn primary" id="btnUsb" disabled>Elegir carpeta del pendrive</button>
-      <button class="btn" id="btnZip" disabled>Descargar ZIP del USB</button>
+      <button class="btn primary" id="btnUsb" disabled>Choose USB folder</button>
+      <button class="btn" id="btnZip" disabled>Download USB ZIP</button>
     </div>
 
     <div class="section-head" style="margin-top:22px">
       <span class="badge" style="background:linear-gradient(120deg,#34d399,#38bdf8)">L</span>
-      <h2>Modo local <span class="pill">opcional</span></h2>
+      <h2>Local mode <span class="pill">optional</span></h2>
     </div>
-    <p class="desc">Con <code>node server.js</code> en tu PC se detectan los pendrives conectados
-      automáticamente y se escribe vía API local.</p>
+    <p class="desc">With <code>node server.js</code> on your PC, the connected USB drives are
+      detected automatically and writing is done through the local API.</p>
     <div class="drive-card" id="driveCard">
       <div class="drive-meta">
-        <div class="drive-name" id="driveName">Detectando pendrives…</div>
-        <div class="drive-info" id="driveInfo">conecta el pendrive o pulsa Actualizar</div>
+        <div class="drive-name" id="driveName">Detecting USB drives…</div>
+        <div class="drive-info" id="driveInfo">plug in the USB or press Refresh</div>
         <div class="drive-info" id="driveFs" style="display:none"></div>
       </div>
     </div>
     <div class="row">
       <select class="select" id="driveSelect" disabled></select>
-      <button class="btn" id="btnRefreshDrives" title="Actualizar lista">Actualizar</button>
+      <button class="btn" id="btnRefreshDrives" title="Refresh list">Refresh</button>
       <span class="spacer"></span>
-      <button class="btn primary" id="btnWriteDrive" disabled>Escribir en el pendrive seleccionado</button>
+      <button class="btn primary" id="btnWriteDrive" disabled>Write to the selected drive</button>
     </div>
     <div id="usbResult"></div>
   </section>
@@ -143,49 +143,49 @@
   <section class="section" id="info">
     <div class="section-head">
       <span class="badge" style="background:linear-gradient(120deg,#818cf8,#38bdf8)">i</span>
-      <h2>Información</h2>
+      <h2>Information</h2>
     </div>
     <div class="cols3">
       <div>
-        <h3 style="margin:6px 0 4px">Requisitos</h3>
+        <h3 style="margin:6px 0 4px">Requirements</h3>
         <ul class="list">
-          <li>Dashboard <strong>17559</strong> (única soportada).</li>
-          <li>Datos de Avatar instalados.</li>
-          <li>Pendrive <strong>FAT32</strong> (formatea antes).</li>
-          <li>Consola <strong>sin conexión</strong> a Xbox Live.</li>
-          <li>Válido para cualquier retail 17559 (winchester incluidas).</li>
+          <li>Dashboard <strong>17559</strong> (only supported).</li>
+          <li>Avatar update data installed.</li>
+          <li>USB stick <strong>FAT32</strong> (format it first).</li>
+          <li>Console <strong>disconnected</strong> from Xbox Live.</li>
+          <li>Works on any retail 17559 (including winchester).</li>
         </ul>
       </div>
       <div>
-        <h3 style="margin:6px 0 4px">En la Xbox</h3>
+        <h3 style="margin:6px 0 4px">On the Xbox</h3>
         <ol class="list">
-          <li>Inserta el USB y enciende (offline).</li>
-          <li>En la selección de perfil, mueve el cursor y espera.</li>
-          <li>No entres en el perfil del exploit ni salgas de la pantalla.</li>
-          <li>Anillo <strong>verde completo</strong> → se ejecuta XeUnshackle → Aurora.</li>
-          <li>~30% de éxito; hasta 20 min; si no, apaga y repite.</li>
+          <li>Insert the USB and power on (offline).</li>
+          <li>On the profile screen, move the cursor and wait.</li>
+          <li>Do not enter the exploit profile or leave the screen.</li>
+          <li><strong>Fully green</strong> ring → XeUnshackle runs → Aurora.</li>
+          <li>~30% success rate; up to 20 min; otherwise power off and repeat.</li>
         </ol>
       </div>
       <div>
-        <h3 style="margin:6px 0 4px">Fuentes oficiales</h3>
+        <h3 style="margin:6px 0 4px">Official sources</h3>
         <ul class="list">
           <li>ABadAvatar vPB1.0 — <code>github.com/shutterbug2000/ABadAvatar</code></li>
           <li>XeUnshackle v1.03 — <code>github.com/Byrom90/XeUnshackle</code></li>
-          <li>Aurora 0.7b.2 — <code>phoenix.xboxunity.net</code> (mirror consolemods.org)</li>
+          <li>Aurora 0.7b.2 — <code>phoenix.xboxunity.net</code> (consolemods.org mirror)</li>
         </ul>
       </div>
     </div>
     <div class="warn-box">
-      <span>Este sitio <strong>no modifica NAND, firmware ni hardware</strong>: solo prepara
-      archivos. El exploit es <strong>no persistente</strong>. Carga únicamente payloads de
-      fuentes oficiales. Al distribuir estos archivos, ten en cuenta las implicaciones legales.</span>
+      <span>This site <strong>does not modify NAND, firmware or hardware</strong>: it only
+      prepares files. The exploit is <strong>non-persistent</strong>. Load only payloads from
+      official sources. When distributing these files, keep legal implications in mind.</span>
     </div>
   </section>
 
 </main>
 
 <footer class="foot">
-  <div class="wrap">Herramienta de preparación de USB para ABadAvatar · Paquetes oficiales verificados.</div>
+  <div class="wrap">USB preparation tool for ABadAvatar · Verified official packages.</div>
 </footer>
 
 <script src="js/jszip.min.js"></script>
