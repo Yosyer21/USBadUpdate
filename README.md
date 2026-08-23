@@ -347,6 +347,12 @@ cd web
 node server.js        # open http://localhost:8080
 ```
 
+**Deploy to Railway:** the repo already includes `package.json` (start →
+`node web/server.js`) and `railway.json` (Nixpacks, healthcheck `/healthz`).
+Connect the repo in Railway, deploy, and the site is served over HTTPS in
+public mode (write via File System Access API). No environment variables
+needed. Full steps in [`web/README.md`](web/README.md).
+
 Details and structure in [`web/README.md`](web/README.md).
 
 ## 17. Sources & hashes

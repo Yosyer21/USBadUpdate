@@ -14,9 +14,10 @@ const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 
-const PORT = parseInt(process.argv[2], 10) || 8080;
+const PORT = parseInt(process.env.PORT || process.argv[2], 10) || 8080;
 const ROOT = __dirname;
 const MAX_UPLOAD = 200 * 1024 * 1024; // 200 MB
+const IS_WINDOWS = process.platform === 'win32';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -116,9 +117,22 @@ const server = http.createServer(function (req, res) {
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const pathname = decodeURIComponent(url.pathname);
 
+  // Health check (used by Railway / uptime monitors)
+  if (pathname === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('ok');
+    return;
+  }
+
   // API (localhost only)
   if (pathname === '/api/drives' && req.method === 'GET') {
     if (!isLocalhost(req)) { sendJson(res, 403, { ok: false, error: 'API only available on localhost' }); return; }
+    if (!IS_WINDOWS) {
+      // On Railway/Linux there is no PowerShell drive detection: the site falls
+      // back to the public mode (File System Access API / "Choose USB folder").
+      sendJson(res, 200, { ok: true, drives: [], note: 'Drive detection is only available on Windows with the local server (node server.js). On a public site, use "Choose USB folder".' });
+      return;
+    }
     listDrives(function (err, drives) {
       if (err) { sendJson(res, 500, { ok: false, error: err.message }); return; }
       sendJson(res, 200, { ok: true, drives: drives });
@@ -128,6 +142,10 @@ const server = http.createServer(function (req, res) {
 
   if (pathname === '/api/write' && req.method === 'POST') {
     if (!isLocalhost(req)) { sendJson(res, 403, { ok: false, error: 'API only available on localhost' }); return; }
+    if (!IS_WINDOWS) {
+      sendJson(res, 403, { ok: false, error: 'The local write API is only available on Windows. On a public site, use the File System Access API ("Choose USB folder").' });
+      return;
+    }
     const drive = String(url.searchParams.get('drive') || '').toUpperCase().replace(':', '');
     if (!/^[A-Z]$/.test(drive)) { sendJson(res, 400, { ok: false, error: 'Invalid drive parameter (e.g. ?drive=E)' }); return; }
     const chunks = [];

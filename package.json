@@ -1,0 +1,12 @@
+{
+  "name": "usbadupdate",
+  "version": "1.0.0",
+  "description": "Web USB configurator for the ABadAvatar Xbox 360 exploit (retail dashboard 17559)",
+  "private": true,
+  "scripts": {
+    "start": "node web/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

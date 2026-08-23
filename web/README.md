@@ -56,6 +56,31 @@ node server.js
    - **Local mode** (only with `node server.js`): dropdown with the detected
      drives and API-based writing.
 
+## Deploy to Railway
+
+The repository already includes the deployment config for
+[Railway](https://railway.com):
+
+1. In Railway, create a new project → **Deploy from GitHub repo** → select
+   `Yosyer21/USBadUpdate`.
+2. Railway detects Node.js from the root `package.json` and uses the start
+   command from `railway.json` (`node web/server.js`).
+3. **No environment variables are required**: Railway injects `PORT`
+   automatically and the server listens on it.
+4. You get a public **HTTPS** URL where the site runs in **public mode**:
+   - Assets load automatically; build + SHA-256 validation run in the browser.
+   - **Choose USB folder** writes directly to the visitor's USB (File System
+     Access API, no administrator required).
+   - The local drive API (`/api/drives`, `/api/write`) is disabled on
+     Railway/Linux — the page shows a notice and the browser API is used
+     instead.
+
+Deployment files:
+- `package.json` (root): `"start": "node web/server.js"`.
+- `railway.json`: builder Nixpacks, `startCommand`, healthcheck `/healthz`.
+
+To test locally exactly like Railway: `npm start` (from the repo root).
+
 ## Permissions
 
 - ✅ **Writing files to the USB** → the browser's *File System Access API*

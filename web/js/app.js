@@ -221,6 +221,16 @@
       drives = data.drives || [];
       var sel = $('driveSelect');
       sel.innerHTML = '';
+      if (data.note && !drives.length) {
+        // Public site / non-Windows: the local drive API is not available.
+        sel.innerHTML = '<option value="">— not available —</option>';
+        sel.disabled = true;
+        $('driveFs').style.display = 'none';
+        $('driveName').textContent = 'Local drive API not available';
+        $('driveInfo').textContent = data.note;
+        updateWriteButtons();
+        return true;
+      }
       if (!drives.length) {
         sel.innerHTML = '<option value="">— no USB drive detected —</option>';
         sel.disabled = true;
