@@ -1,0 +1,16 @@
+# Material de referencia descargado (no se sube al repositorio)
+_research/
+
+# Dependencias
+node_modules/
+
+# Sistema / temporales
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+*.tmp
+
+# Editor
+.vscode/
+.idea/
