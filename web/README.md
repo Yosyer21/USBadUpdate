@@ -90,6 +90,26 @@ To test locally exactly like Railway: `npm start` (from the repo root).
   that capability for security reasons). The user must format the USB to FAT32
   beforehand, as explained above.
 
+### How writing works on a public site (Railway)
+
+On a public site (e.g. deployed on Railway), writing to the USB **works** — but
+through the **browser**, not the server:
+
+1. The visitor clicks **Choose USB folder** (File System Access API).
+2. The browser asks permission and the user selects the root of their USB.
+3. The site writes the structure and verifies it — all client-side.
+
+The local server API (`/api/drives`, `/api/write`) is **only** available on
+Windows with `node server.js` on localhost, because a remote server cannot reach
+the visitor's USB (and WebUSB cannot access mass storage devices). On
+Railway/Linux the page detects this, shows "Public mode", and guides the user to
+**Choose USB folder**.
+
+To simulate the public/Railway behavior locally:
+```bash
+FORCE_PUBLIC=1 node server.js    # (PowerShell: $env:FORCE_PUBLIC='1'; node server.js)
+```
+
 ## Local server API (Windows, optional)
 
 With `node server.js` the site uses two endpoints (only available from

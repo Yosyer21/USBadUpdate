@@ -17,7 +17,7 @@ const { execFile } = require('child_process');
 const PORT = parseInt(process.env.PORT || process.argv[2], 10) || 8080;
 const ROOT = __dirname;
 const MAX_UPLOAD = 200 * 1024 * 1024; // 200 MB
-const IS_WINDOWS = process.platform === 'win32';
+const IS_WINDOWS = process.platform === 'win32' && process.env.FORCE_PUBLIC !== '1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

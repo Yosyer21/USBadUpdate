@@ -207,8 +207,12 @@
 
   function updateWriteButtons() {
     var ready = state.build && state.build.ok && $('chkFat32').checked;
-    $('btnUsb').disabled = !ready;
+    var supports = !!window.showDirectoryPicker;
+    $('btnUsb').disabled = !ready || !supports;
     $('btnWriteDrive').disabled = !(ready && serverMode && $('driveSelect').value);
+    $('usbHint').textContent = supports
+      ? ''
+      : 'This browser does not support direct USB writing (File System Access API). Use Chrome or Edge, or download the USB ZIP and copy it to the drive manually.';
   }
 
   function refreshDrives() {
@@ -259,8 +263,8 @@
       return true;
     }).catch(function () {
       serverMode = false;
-      $('driveName').textContent = 'Browser mode (no local API)';
-      $('driveInfo').textContent = 'To write, use "Choose USB folder" (no permissions needed).';
+      $('driveName').textContent = 'Public mode (no local API)';
+      $('driveInfo').textContent = 'On this site, writing is done with "Choose USB folder" (File System Access API) — no permissions needed.';
       $('driveFs').style.display = 'none';
       $('driveSelect').disabled = true;
       updateWriteButtons();
